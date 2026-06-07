@@ -35,5 +35,18 @@ vim.opt.ambiwidth = "double"
 -- 保存していないファイルを閉じようとしたときに確認する
 vim.opt.confirm = true
 
+-- クリップボードのデフォルトをOSC 52に設定
+vim.g.clipboard = {
+  name = 'OSC 52',
+  copy = {
+    ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
+    ['*'] = require('vim.ui.clipboard.osc52').copy('*'),
+  },
+  paste = {
+    ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
+    ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
+  },
+}
+
 -- クリップボード共有
 vim.opt.clipboard:append('unnamedplus')

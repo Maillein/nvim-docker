@@ -108,24 +108,21 @@ return {
     dependencies = {
       'JoosepAlviste/nvim-ts-context-commentstring',
     },
+    lazy = false,
+    build = ':TSUpdate',
     config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = { "c", "lua", "rust", "markdown", "python" },
-        sync_install = "false",
-        auto_install = true,
-        highlight = {
-          enable = true,
-        },
-        indent = {
-          enable = false,
-        },
-        endwise = {
-          enable = true,
-        },
-        -- treesitterを使用してコメントのトグル
-        -- context_commentstring = {
-        --   enable = true,
-        -- },
+      require("nvim-treesitter").setup({})
+      require("nvim-treesitter").install({
+        'lua',
+        'rust',
+        'python',
+        'cpp',
+      })
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = { '*' },
+        callback = function()
+          pcall(vim.treesitter.start)
+        end
       })
     end
   },
@@ -158,7 +155,6 @@ return {
       vim.keymap.set('n', ']d', vim.diagnostic.goto_next, opts)
 
       local on_attach = function(client, bufnr)
-        -- Enable completion triggered by <c-x><c-o>
         vim.api.nvim_buf_set_option(bufnr, 'omnifunc', 'v:lua.vim.lsp.omnifunc')
 
         local bufopts = { noremap = true, silent = true, buffer = bufnr }
@@ -174,28 +170,39 @@ return {
       end
 
       require("mason").setup()
-      require("mason-lspconfig").setup({
-        function(server)
-          require("lspconfig")[server].setup({
-            capabilities = require('cmp_nvim_lsp').default_capabilities(),
-            on_attach = on_attach,
-          })
-        end,
 
-        ["lua_ls"] = function()
-          require("lspconfig").lua_ls.setup {
-            settings = {
-              Lua = {
-                diagnostics = {
-                  globals = { "vim" }
-                }
-              }
-            },
+      -- nvim-cmp 用の capabilities を取得
+      local capabilities = require('cmp_nvim_lsp').default_capabilities()
 
-            on_attach = on_attach,
-          }
-        end,
-      })
+      -- ★ 1. rust-analyzer の設定と有効化 (Mason管理外なので手動で enable)
+      vim.lsp.config.rust_analyzer = vim.tbl_deep_extend(
+        'force',
+        vim.lsp.config.rust_analyzer or {},
+        {
+          capabilities = capabilities,
+          on_attach = on_attach,
+        }
+      )
+      vim.lsp.enable('rust_analyzer')
+
+      -- ★ 2. lua_ls の設定 (設定を登録しておくだけでOK)
+      vim.lsp.config.lua_ls = vim.tbl_deep_extend(
+        'force',
+        vim.lsp.config.lua_ls or {},
+        {
+          settings = {
+            Lua = {
+              diagnostics = { globals = { "vim" } }
+            }
+          },
+          capabilities = capabilities,
+          on_attach = on_attach,
+        }
+      )
+
+      -- ★ 3. Mason でインストールしたサーバーを一括で自動有効化
+      -- （v2.0.0以降は、この1行を書くだけでインストール済みのLSPが自動起動します）
+      require("mason-lspconfig").setup()
     end
   },
 

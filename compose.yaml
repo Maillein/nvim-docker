@@ -1,24 +1,26 @@
-services: 
-    neovim:
-        build: ./
-        container_name: neovim
-        tty: true
-        environment:
-          TZ: Asia/Tokyo
-          XDG_CACHE_HOME: /root/.cache
-        volumes:
-          # プロジェクトディレクトリの同期
-          - $HOME:$HOME
-          # nvimの設定を弄った時のために同期しておく
-          - ./config/nvim:/root/.config/nvim 
-          # LSPなどmasonでインストールするものは立ち上げるたびにインストールされるのでここで永続化
-          - mason_data:/root/.local/share/nvim/mason 
-          # nvimやLSPのキャッシュ 立ち上げるたびにindex作り直すので永続化
-          - nvim_cache:/root/.cache 
-          # treesitterのパーサー 立ち上げる度に消えるので永続化
-          - treesitter_parser:/root/.local/share/nvim/lazy/nvim-treesitter/parser
+services:
+  neovim:
+    build: ./
+    container_name: neovim
+    tty: true
+    environment:
+      TZ: Asia/Tokyo
+      XDG_CACHE_HOME: /root/.cache
+    volumes:
+      # プロジェクトディレクトリの同期
+      - $HOME:$HOME
+      # nvimの設定を同期
+      - ./config/nvim:/root/.config/nvim
+      # キャッシュの永続化
+      - nvim_cache:/root/.cache
+      
+      # 【修正】これ一つで Lazy(プラグイン), Mason(LSP), Treesitterパーサー 全てを永続化！
+      - nvim_data:/root/.local/share/nvim
+      
+      # (おまけ) 編集履歴やプラグインの状態管理を永続化したい場合はこれも追加
+      - nvim_state:/root/.local/state/nvim
 
 volumes:
-  mason_data:
   nvim_cache:
-  treesitter_parser:
+  nvim_data:
+  nvim_state:
