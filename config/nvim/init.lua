@@ -1,13 +1,16 @@
-local vars = {
-  python3_host_prog = "~/.nvim-python3/bin/python3",
-  -- loaded_matchparen = 1, -- 1: 対応する括弧を強調表示しない
-}
+-- プラグインのダウンロードを一番最初に実行
+require("plugins.setup")
 
-for var, val in pairs(vars) do
-  vim.api.nvim_set_var(var, val)
-end
+-- config/init.lua
+require("core.options")
+require("core.color")
+require("core.clipboard")
 
-require("core")
-require("keymap")
-require("color")
-require("lazy_nvim")
+-- 各プラグインの設定を読み込み
+require("plugins.oil")
+require("plugins.fzf")
+require("plugins.blink")
+require("plugins.minuet")
+
+-- 最後にLSPの起動とキーマップを設定
+require("core.lsp")

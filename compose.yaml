@@ -6,6 +6,8 @@ services:
     environment:
       TZ: Asia/Tokyo
       XDG_CACHE_HOME: /root/.cache
+      LANG: ja_JP.UTF8
+      LC_ALL: ja_JP.UTF-8
     volumes:
       # プロジェクトディレクトリの同期
       - $HOME:$HOME
